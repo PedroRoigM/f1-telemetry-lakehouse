@@ -1,0 +1,63 @@
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.8
+    command:
+      - redpanda start
+      - --overprovisioned
+      - --smp 1
+      - --memory 512M
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:v2.7.2
+    depends_on:
+      - redpanda
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    ports:
+      - "8080:8080"
+
+  s3:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-lakehouse}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-lakehouse123}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  s3-init:
+    image: amazon/aws-cli:2.22.35
+    depends_on:
+      - s3
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-lakehouse}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-lakehouse123}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until aws --endpoint-url http://s3:9000 s3 ls >/dev/null 2>&1; do sleep 2; done
+        aws --endpoint-url http://s3:9000 s3 mb s3://f1-lakehouse-warehouse || true
+        aws --endpoint-url http://s3:9000 s3 mb s3://f1-lakehouse-checkpoints || true
+        aws --endpoint-url http://s3:9000 s3 ls
+        echo "S3 buckets ready"
+
+  iceberg-rest:
+    image: tabulario/iceberg-rest:1.6.0
+    depends_on:
+      - s3-init
+    environment:
+      CATALOG_WAREHOUSE: s3://f1-lakehouse-warehouse/
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://s3:9000
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-lakehouse}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-lakehouse123}
+      AWS_REGION: us-east-1
+    ports:
+      - "8181:8181"

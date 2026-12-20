@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.env
+.DS_Store
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+dbt_project/*.duckdb*
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*

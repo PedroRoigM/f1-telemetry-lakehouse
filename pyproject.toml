@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "f1-telemetry-lakehouse"
+version = "0.1.0"
+description = "Real-time F1 telemetry streaming & Medallion Data Lakehouse (Kafka/Redpanda, PySpark Structured Streaming, Apache Iceberg, dbt, Airflow, AWS Terraform, and datacontract-guard DLQ gates)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11,<3.14"
+authors = [
+  { name = "Pedro Roig Morera", email = "pedro.roig.morera@gmail.com" }
+]
+dependencies = [
+  "datacontract-guard @ git+https://github.com/PedroRoigM/datacontract-guard.git",
+  "duckdb>=1.1",
+  "dbt-duckdb>=1.9",
+  "kafka-python-ng>=2.2",
+  "pydantic>=2.7",
+  "pyyaml>=6.0",
+  "typer>=0.12",
+  "rich>=13.7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+f1-lakehouse = "f1_lakehouse.cli:app"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/f1_lakehouse"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_f1_telemetry
+    description: Deduplicated F1 telemetry lap events read from MinIO/S3 Silver Parquet.
+    columns:
+      - name: event_id
+        tests:
+          - unique
+          - not_null
+      - name: tire_compound
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"]
+
+  - name: fct_lap_telemetry
+    description: Fact table with per-lap telemetry and delta to driver session best lap.
+    columns:
+      - name: event_id
+        tests:
+          - unique
+          - not_null
+      - name: delta_to_driver_best_s
+        tests:
+          - not_null
+
+  - name: mart_stint_degradation
+    description: Gold stint-level pace degradation and peak tire wear metrics.
+    columns:
+      - name: session_id
+        tests:
+          - not_null
+      - name: driver_code
+        tests:
+          - not_null
+      - name: laps_in_stint
+        tests:
+          - not_null
+      - name: peak_tire_wear
+        tests:
+          - not_null

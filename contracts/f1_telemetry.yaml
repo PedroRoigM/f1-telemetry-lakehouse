@@ -1,0 +1,53 @@
+name: f1_lap_telemetry_stream
+version: "1.0.0"
+owner: pedro-roig-data-platform
+description: Pre-ingestion Data Contract for high-frequency F1 telemetry events before Kafka/Bronze landing.
+strict_schema: true
+quality:
+  min_rows: 1
+columns:
+  - name: event_id
+    type: string
+    nullable: false
+    unique: true
+    pattern: "^EVT-[0-9]{6}$"
+  - name: session_id
+    type: string
+    nullable: false
+    pattern: "^202[4-6]_[A-Z]{3}_RACE$"
+  - name: event_ts
+    type: timestamp
+    nullable: false
+  - name: driver_code
+    type: string
+    nullable: false
+    pattern: "^[A-Z]{3}$"
+  - name: lap_number
+    type: int
+    nullable: false
+    min: 1
+    max: 78
+  - name: stint_number
+    type: int
+    nullable: false
+    min: 1
+    max: 8
+  - name: speed_kmh
+    type: float
+    nullable: false
+    min: 0.0
+    max: 380.0
+  - name: lap_time_s
+    type: float
+    nullable: false
+    min: 55.0
+    max: 240.0
+  - name: tire_compound
+    type: string
+    nullable: false
+    allowed_values: ["SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"]
+  - name: tire_wear
+    type: float
+    nullable: false
+    min: 0.0
+    max: 1.0
